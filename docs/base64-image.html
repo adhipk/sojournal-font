@@ -16,43 +16,55 @@
     :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #111; color: #eee; }
-    main { width: min(1100px, calc(100% - 32px)); margin: 32px auto; }
-    h1 { margin-bottom: 8px; font: 700 28px/1.2 system-ui, sans-serif; }
-    p { color: #aaa; max-width: 72ch; }
-    textarea { width: 100%; min-height: 150px; resize: vertical; padding: 14px; border: 1px solid #444; border-radius: 8px; background: #191919; color: #eee; }
-    .controls { display: flex; gap: 12px; align-items: center; margin: 12px 0 24px; }
+    main { width: min(1500px, calc(100% - 32px)); margin: 24px auto; }
+    header { display: flex; justify-content: space-between; gap: 24px; align-items: end; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font: 700 28px/1.2 system-ui, sans-serif; }
+    p { margin: 0; color: #aaa; max-width: 68ch; }
+    textarea { display: block; width: 100%; height: 100%; min-height: 65vh; resize: none; padding: 20px; border: 0; outline: 0; background: #191919; color: #eee; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: end; gap: 12px; align-items: center; }
     button { padding: 10px 16px; border: 0; border-radius: 7px; background: #f2f2f2; color: #111; font-weight: 700; cursor: pointer; }
     button:disabled { cursor: not-allowed; opacity: 0.45; }
     label { color: #aaa; }
     input[type="number"] { width: 72px; padding: 8px; background: #191919; color: #eee; border: 1px solid #444; border-radius: 6px; }
-    .stage { overflow: auto; padding: 24px; min-height: 260px; border: 1px solid #333; background: #fff; }
-    #font-image { margin: 0; width: max-content; color: #000; cursor: copy; font-family: "Sojournal Grayscale"; font-size: 16px; line-height: 1px; letter-spacing: 0; white-space: pre; font-variant-ligatures: none; }
+    .stage { overflow: auto; height: 100%; min-height: 65vh; padding: 20px; background: #fff; }
+    #font-image { margin: 0; min-width: 100%; width: max-content; color: #000; cursor: text; font-family: "Sojournal Grayscale"; font-size: 16px; line-height: 24px; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-variant-ligatures: none; }
+    #font-image.pixel-mode { cursor: copy; min-width: 0; white-space: pre; overflow-wrap: normal; }
     #font-image:focus { outline: 2px solid #2684ff; outline-offset: 4px; }
-    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .panel { min-width: 0; }
-    .panel h2 { margin: 0 0 8px; color: #aaa; font-size: 13px; font-weight: 500; }
-    .original { overflow: auto; min-height: 260px; padding: 24px; border: 1px solid #333; background: #fff; }
-    #original-image { display: block; max-width: none; image-rendering: auto; }
-    #status { min-height: 1.4em; color: #aaa; }
+    .showcase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 65vh; border: 1px solid #333; border-radius: 10px; overflow: hidden; }
+    .panel { min-width: 0; display: flex; flex-direction: column; }
+    .panel + .panel { border-left: 1px solid #333; }
+    .panel h2 { margin: 0; padding: 10px 14px; background: #151515; color: #aaa; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+    #status { min-height: 1.4em; margin-top: 10px; color: #888; font-size: 13px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 16px; border-top: 1px solid #292929; color: #777; font-size: 13px; }
+    footer a { color: #bbb; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
     canvas, #decoder { display: none; }
-    @media (max-width: 760px) { .comparison { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      header { align-items: start; flex-direction: column; }
+      .controls { justify-content: start; }
+      .showcase { grid-template-columns: 1fr; }
+      .panel + .panel { border-left: 0; border-top: 1px solid #333; }
+      textarea, .stage { min-height: 42vh; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Base64 → Sojournal dither glyphs</h1>
-    <p>Paste an image anywhere on this page, or paste a PNG, JPEG, GIF, or WebP data URL below. Clipboard images are converted to Base64 automatically. Focus or select the font rendering and copy it to put a reconstructed PNG on the clipboard.</p>
-    <textarea id="source" spellcheck="false" placeholder="data:image/png;base64,…"></textarea>
-    <div class="controls">
-      <button id="copy-render" type="button" disabled>Copy rendered image</button>
-      <label>Family <select id="family"><option value="grayscale">Grayscale</option><option value="color">Color</option></select></label>
-      <label>Font size <input id="font-size" type="number" min="8" max="64" value="16"> px <small>(16px = 1px per image pixel)</small></label>
+    <header>
+      <div><h1>Sojournal Pixel Type Lab</h1><p>Type text to compare live. Paste an image anywhere to convert it to Base64 and render it through the selected pixel font.</p></div>
+      <div class="controls">
+        <button id="copy-render" type="button" disabled>Copy rendered image</button>
+        <label>Family <select id="family"><option value="grayscale">Grayscale</option><option value="color">Color</option></select></label>
+        <label>Font size <input id="font-size" type="number" min="8" max="64" value="16"> px</label>
+      </div>
+    </header>
+    <div class="showcase">
+      <section class="panel"><h2>Type or paste</h2><textarea id="source" spellcheck="false" placeholder="Start typing, paste Base64, or paste an image…">The quick brown fox jumps over the lazy dog.
+0123456789 — Sojournal Pixel Font</textarea></section>
+      <section class="panel"><h2>Live font output</h2><div class="stage" id="stage"><pre id="font-image" tabindex="0" title="Image mode: focus or select, then copy to copy the rendered PNG" aria-label="Font-rendered output"></pre></div></section>
     </div>
-    <div id="status" role="status">Paste an image to begin.</div>
-    <div class="comparison">
-      <section class="panel"><h2>Original image</h2><div class="original"><img id="original-image" alt="Pasted original"></div></section>
-      <section class="panel"><h2>Font rendering</h2><div class="stage" id="stage"><pre id="font-image" tabindex="0" title="Focus or select, then copy to copy the rendered PNG" aria-label="Font-rendered image"></pre></div></section>
-    </div>
+    <div id="status" role="status">Live text specimen</div>
+    <footer><span>Sojournal Pixel Font · experimental OpenType image glyphs</span><a href="https://github.com/adhipk/sojournal-font">View source on GitHub</a></footer>
     <canvas id="canvas"></canvas><canvas id="rendered-canvas"></canvas><img id="decoder" alt="">
   </main>
   <script>
@@ -65,7 +77,6 @@
     const renderedCanvas = document.querySelector('#rendered-canvas');
     const copyRender = document.querySelector('#copy-render');
     const decoder = document.querySelector('#decoder');
-    const original = document.querySelector('#original-image');
     const colorValues = [0, 36, 73, 109, 146, 182, 219, 255];
 
     function asDataUrl(value) {
@@ -73,16 +84,31 @@
       return compact.startsWith('data:') ? compact : `data:image/png;base64,${compact}`;
     }
 
+    function isImageSource(value) {
+      const compact = value.trim().replace(/\s+/g, '');
+      return compact.startsWith('data:image/') || (compact.length > 128 && /^[A-Za-z0-9+/]+=*$/.test(compact));
+    }
+
     function renderSource() {
       if (!source.value.trim()) return;
-      status.textContent = 'Decoding image…';
       copyRender.disabled = true;
+      const fontSize = Math.max(8, Math.min(64, Number(document.querySelector('#font-size').value) || 16));
+      const family = document.querySelector('#family').value;
+      output.style.fontFamily = family === 'color' ? '"Sojournal Color"' : '"Sojournal Grayscale"';
+      output.style.fontSize = `${fontSize}px`;
+
+      if (!isImageSource(source.value)) {
+        decoder.onload = null;
+        output.classList.remove('pixel-mode');
+        output.style.lineHeight = `${fontSize * 1.5}px`;
+        output.textContent = source.value;
+        status.textContent = `${source.value.length} characters · ${family} family · ${fontSize}px`;
+        return;
+      }
+
+      status.textContent = 'Decoding image…';
       decoder.onload = () => {
-        original.src = decoder.src;
-        const fontSize = Math.max(8, Math.min(64, Number(document.querySelector('#font-size').value) || 16));
-        const family = document.querySelector('#family').value;
-        output.style.fontFamily = family === 'color' ? '"Sojournal Color"' : '"Sojournal Grayscale"';
-        output.style.fontSize = `${fontSize}px`;
+        output.classList.add('pixel-mode');
         output.style.lineHeight = `${fontSize / 16}px`;
         canvas.width = decoder.naturalWidth;
         canvas.height = decoder.naturalHeight;
@@ -199,6 +225,7 @@
 
     copyRender.addEventListener('click', copyRenderedImage);
     output.addEventListener('copy', event => {
+      if (copyRender.disabled) return;
       event.preventDefault();
       copyRenderedImage();
     });
@@ -216,6 +243,8 @@
       reader.onerror = () => { status.textContent = 'Could not read the pasted image.'; };
       reader.readAsDataURL(file);
     });
+
+    renderSource();
   </script>
 </body>
 </html>

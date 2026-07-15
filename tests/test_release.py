@@ -192,3 +192,4 @@ def test_demo_covers_paste_render_family_switch_and_png_copy() -> None:
     assert '<option value="color">' in html
     assert "new ClipboardItem({ 'image/png': blob })" in html
     assert "output.addEventListener('copy'" in html
+    assert "https://github.com/adhipk/sojournal-font" in html

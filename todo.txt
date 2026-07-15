@@ -11,3 +11,5 @@ x 2026-07-14 2026-07-14 A 2026-07-14 Keep original and font previews at matching
 x 2026-07-14 2026-07-14 A 2026-07-14 Add clipboard export of reconstructed font-rendered image +sojournal-font @agent id:6d16f808-af91-4c12-8348-11a5cf73789d owner:root
 x 2026-07-14 2026-07-14 A 2026-07-14 Make copying the font-render surface write PNG instead of PUA text +sojournal-font @agent id:7f98bade-b49f-460d-a6f3-540a563b0566 owner:root
 x 2026-07-14 2026-07-14 A 2026-07-14 Add release validation and performance tests for grayscale and color fonts +sojournal-font @agent id:d4a71852-21ae-4b3a-b1e8-5b8bb37d411d owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Redesign demo as reactive side-by-side typing and image-paste showcase +sojournal-font @agent id:ab26ac7c-4d0f-464e-90bb-12cea791af3c owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Visually approve and deploy site to sojournal-font.adhipk.dev +sojournal-font @agent id:15f02896-d3a8-40e0-87c9-bfb82c274dc3 owner:root
