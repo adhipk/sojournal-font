@@ -1,0 +1,13 @@
+x 2026-07-14 2026-07-14 A 2026-07-14 Add Base64 RGB halftone font prototype and HTML demo +sojournal-font @agent id:614c4e6a-b0c6-43aa-ad91-d20aea4fcb27 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Replace RGB prototype with eight-level monochrome dither glyphs +sojournal-font @agent id:c83ce213-3658-4d91-a1b5-c88a9789b5a8 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Derive image sampling limit from font pixel size +sojournal-font @agent id:64775ed8-d6a3-4930-890a-99e017e0a48f owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Add pasted-image Base64 conversion and original preview +sojournal-font @agent id:b333489f-a22f-4fda-a3d7-6114b02faf44 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Improve eight-glyph image quality with tone normalization and error diffusion +sojournal-font @agent id:9d9df308-ab51-45bd-a426-ca82af195ac0 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Add one-glyph-per-source-pixel color and grayscale font families +sojournal-font @agent id:2528e252-0ffb-4a4a-b152-7b3c52991b36 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Scale pixel glyph metrics to one-sixteenth em for Markdown compatibility +sojournal-font @agent id:d3b8c1fe-ed82-4c3b-a550-2e1908694496 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Fix one-pixel grayscale rendering with solid grayscale color glyphs +sojournal-font @agent id:930f23e5-b65c-4628-84d2-360ce64cbd3c owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Add pixel-glyph edge bleed to prevent fractional-size raster seams +sojournal-font @agent id:5d847c4b-190f-4b53-a2de-be92eaed4c6a owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Keep original and font previews at matching native pixel dimensions +sojournal-font @agent id:fdf8f788-b160-4d6c-98b1-0cae202dda0d owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Add clipboard export of reconstructed font-rendered image +sojournal-font @agent id:6d16f808-af91-4c12-8348-11a5cf73789d owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Make copying the font-render surface write PNG instead of PUA text +sojournal-font @agent id:7f98bade-b49f-460d-a6f3-540a563b0566 owner:root
+x 2026-07-14 2026-07-14 A 2026-07-14 Add release validation and performance tests for grayscale and color fonts +sojournal-font @agent id:d4a71852-21ae-4b3a-b1e8-5b8bb37d411d owner:root

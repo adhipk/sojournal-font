@@ -1,0 +1,11 @@
+.venv/
+.uv-cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Download/extraction scratch space. Keep vendored sources in fonts/vendor.
+build/
+
+# Generated fonts and previews.
+dist/

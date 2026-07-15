@@ -1,0 +1,30 @@
+@font-face {
+  font-family: "Sojournal Grayscale";
+  src: url("SojournalGrayscale-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Sojournal Color";
+  src: url("SojournalColor-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+}
+
+.sojournal-pixel-grayscale,
+.sojournal-pixel-color {
+  font-size: 16px;
+  line-height: 1px;
+  letter-spacing: 0;
+  white-space: pre;
+  font-variant-ligatures: none;
+}
+
+.sojournal-pixel-grayscale {
+  font-family: "Sojournal Grayscale";
+}
+
+.sojournal-pixel-color {
+  font-family: "Sojournal Color";
+}

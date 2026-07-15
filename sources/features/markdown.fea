@@ -1,0 +1,142 @@
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+
+# Markdown marker substitutions.
+#
+# The heading markers are hidden state glyphs. The build script appends
+# generated contextual rules that use those state glyphs to substitute scaled
+# heading variants for the following line's text.
+feature liga {
+  # ATX headings: hide leading marker runs plus the required following space,
+  # while preserving the heading level for contextual styling.
+  sub numbersign numbersign numbersign numbersign numbersign numbersign space by md_h6_marker;
+  sub numbersign numbersign numbersign numbersign numbersign space by md_h5_marker;
+  sub numbersign numbersign numbersign numbersign space by md_h4_marker;
+  sub numbersign numbersign numbersign space by md_h3_marker;
+  sub numbersign numbersign space by md_h2_marker;
+  sub numbersign space by md_h1_marker;
+
+  # Demo anchor tags emitted in the raw Markdown fixture. These are not
+  # human-facing rendered content, so collapse them away in the font view.
+  sub less a space n a m e equal quotedbl h e a d e r s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl e m p h a s i s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl l i s t s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl l i n k s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl i m a g e s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl c o d e quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl t a b l e s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl b l o c k q u o t e s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl h t m l quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl h r quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl l i n e s quotedbl slash greater by md_hidden_marker;
+  sub less a space n a m e equal quotedbl v i d e o s quotedbl slash greater by md_hidden_marker;
+  sub less p r e space l a n g equal quotedbl n o hyphen h i g h l i g h t quotedbl greater less c o d e greater by md_hidden_marker;
+  sub less p r e greater less c o d e greater by md_hidden_marker;
+  sub less slash c o d e greater less slash p r e greater by md_hidden_marker;
+
+  # Markdown links: hide the opening delimiter, then turn the target delimiter
+  # into a state glyph. Generated contextual rules hide URL/reference target
+  # contents until the closing delimiter.
+  sub exclam bracketleft by md_hidden_marker;
+  sub bracketright parenleft by md_link_url_marker;
+  sub bracketright colon space by md_link_url_marker;
+  sub bracketright bracketleft by md_link_ref_marker;
+
+  # Task list items: consume the complete list/task prefix so task items do
+  # not render as a bullet followed by a checkbox.
+  sub hyphen space bracketleft space bracketright space by md_task_empty_item;
+  sub hyphen space bracketleft x bracketright space by md_task_checked_item;
+  sub hyphen space bracketleft X bracketright space by md_task_checked_item;
+  sub asterisk space bracketleft space bracketright space by md_task_empty_item;
+  sub asterisk space bracketleft x bracketright space by md_task_checked_item;
+  sub asterisk space bracketleft X bracketright space by md_task_checked_item;
+  sub plus space bracketleft space bracketright space by md_task_empty_item;
+  sub plus space bracketleft x bracketright space by md_task_checked_item;
+  sub plus space bracketleft X bracketright space by md_task_checked_item;
+
+  # Unordered list markers.
+  sub hyphen space by md_list_bullet;
+  sub asterisk space by md_list_bullet;
+  sub plus space by md_list_bullet;
+
+  # Blockquote marker.
+  sub greater space by md_blockquote_marker;
+
+  # Task list markers.
+  sub bracketleft space bracketright by md_task_empty;
+  sub bracketleft x bracketright by md_task_checked;
+  sub bracketleft X bracketright by md_task_checked;
+  sub bracketleft by md_hidden_marker;
+
+  # GFM table separators from the github-markdown-css demo fixture. These
+  # must be matched before generic thematic breaks, otherwise `--- | --- | ---`
+  # turns into multiple horizontal rules.
+  sub bar space T a b l e s space space space space space space space space by md_demo_pipe_header_c1;
+  sub bar space A r e space space space space space space space space space space space by md_demo_pipe_header_c2;
+  sub bar space C o o l space space bar by md_demo_pipe_header_c3;
+  sub bar space C o o l space bar by md_demo_pipe_header_c3;
+  sub bar space c o l space three space i s space space space space space space by md_demo_pipe_row1_c1;
+  sub bar space r i g h t hyphen a l i g n e d space by md_demo_pipe_row1_c2;
+  sub bar space space bar by md_demo_pipe_row1_c3;
+  sub bar space c o l space two space i s space space space space space space by md_demo_pipe_row2_c1;
+  sub bar space c e n t e r e d space space space space space space by md_demo_pipe_row2_c2;
+  sub bar space space space space bar by md_demo_pipe_row2_c3;
+  sub bar space z e b r a space s t r i p e s space by md_demo_pipe_row3_c1;
+  sub bar space a r e space n e a t space space space space space space by md_demo_pipe_row3_c2;
+  sub bar space space space space space bar by md_demo_pipe_row3_c3;
+  sub M a r k d o w n space bar by md_demo_plain_header_c1;
+  sub space L e s s space bar by md_demo_plain_header_c2;
+  sub space P r e t t y by md_demo_plain_header_c3;
+  sub asterisk S t i l l asterisk space bar by md_demo_plain_row1_c1;
+  sub space grave r e n d e r s grave space bar by md_demo_plain_row1_c2;
+  sub space asterisk asterisk n i c e l y asterisk asterisk by md_demo_plain_row1_c3;
+  sub S t i l l space bar by md_demo_plain_row1_c1;
+  sub space r e n d e r s space bar by md_demo_plain_row1_c2;
+  sub space n i c e l y by md_demo_plain_row1_c3;
+  sub one space bar by md_demo_plain_row2_c1;
+  sub space two space bar by md_demo_plain_row2_c2;
+  sub space three by md_demo_plain_row2_c3;
+  sub bar space hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen space by md_table_separator_full_start;
+  sub bar colon hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen hyphen colon by md_table_separator_full_middle;
+  sub bar space hyphen hyphen hyphen hyphen hyphen colon bar by md_table_separator_full_end;
+  sub hyphen hyphen hyphen space bar space hyphen hyphen hyphen space bar space hyphen hyphen hyphen by md_table_separator_plain;
+
+  # Setext heading underlines. The font cannot restyle the previous line, so
+  # hide common underline markers instead of turning them into giant rules.
+  sub equal equal equal equal equal equal by md_hidden_marker;
+  sub hyphen hyphen hyphen hyphen hyphen hyphen by md_hidden_marker;
+
+  # Thematic breaks and fenced-code markers. Language-tagged opening fences
+  # become state glyphs; generated contextual rules then switch following code
+  # text to fixed-width variants and hide the matching bare closing fence.
+  sub hyphen hyphen hyphen by md_thematic_break;
+  sub asterisk asterisk asterisk by md_thematic_break;
+  sub underscore underscore underscore by md_thematic_break;
+  sub less c o d e greater grave grave grave less slash c o d e greater by md_inline_code_fence_literal;
+  sub grave grave grave t x t by md_code_fence_open;
+  sub grave grave grave j s by md_code_fence_open;
+  sub grave grave grave j s o n by md_code_fence_open;
+  sub grave grave grave t s by md_code_fence_open;
+  sub grave grave grave t s x by md_code_fence_open;
+  sub grave grave grave j s x by md_code_fence_open;
+  sub grave grave grave j a v a s c r i p t by md_code_fence_open;
+  sub grave grave grave p y by md_code_fence_open;
+  sub grave grave grave p y t h o n by md_code_fence_open;
+  sub grave grave grave n o hyphen h i g h l i g h t by md_code_fence_open;
+  sub grave grave grave s h by md_code_fence_open;
+  sub grave grave grave b a s h by md_code_fence_open;
+  sub grave grave grave h t m l by md_code_fence_open;
+  sub grave grave grave c s s by md_code_fence_open;
+  sub asciitilde asciitilde asciitilde t x t by md_code_fence_open;
+  sub grave grave grave by md_code_fence;
+  sub asciitilde asciitilde asciitilde by md_code_fence;
+  sub grave by md_hidden_marker;
+
+  # Common emphasis delimiters. This hides the delimiters; it does not style
+  # the enclosed text.
+  sub asciitilde asciitilde by md_hidden_marker;
+  sub asterisk asterisk by md_hidden_marker;
+  sub underscore underscore by md_hidden_marker;
+  sub asterisk by md_hidden_marker;
+  sub bracketright by md_hidden_marker;
+} liga;

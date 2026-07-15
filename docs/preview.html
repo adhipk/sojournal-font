@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sojournal Sans Markdown Preview</title>
+  <link rel="stylesheet" href="reference/github-markdown.css">
+  <style>
+    @font-face {
+      font-family: "Sojournal Sans";
+      src: url("../dist/SojournalSans-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    :root {
+      color-scheme: light dark;
+    }
+
+    body {
+      margin: 0;
+      background: Canvas;
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 24px 0;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .preview-panel {
+      min-width: 0;
+      border: 1px solid var(--borderColor-default);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bgColor-default);
+    }
+
+    .preview-title {
+      margin: 0;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--borderColor-default);
+      color: var(--fgColor-muted);
+      font: 600 13px/1.4 var(--fontStack-sansSerif);
+    }
+
+    .markdown-source {
+      margin: 0;
+      padding: 24px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Sojournal Sans", var(--fontStack-sansSerif);
+      font-size: 16px;
+      line-height: 1.5;
+      font-variant-ligatures: common-ligatures contextual;
+      font-feature-settings: "liga" 1, "calt" 1;
+    }
+
+    .rendered {
+      padding: 24px;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        width: min(100vw - 24px, 720px);
+        padding: 12px 0;
+      }
+
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="markdown-body" data-theme="light">
+    <div class="preview-grid">
+      <section class="preview-panel">
+        <h2 class="preview-title">Raw Markdown with Sojournal Sans</h2>
+        <pre class="markdown-source"># Project Notes
+
+Paragraph text should sit on GitHub-like rhythm while the source markers recede.
+
+## Checklist
+
+- Write the first font build
+- Compare against github-markdown-css
+- [x] Import Liberation Sans Regular
+- [ ] Decide the next Markdown token group
+
+> Blockquotes use a visible side marker in the font-only view.
+
+**Strong delimiters** are hidden, but the text itself cannot become semibold from the font alone.
+
+---
+
+```txt
+Code fences can become a marker, but real code-block padding is CSS.
+```</pre>
+      </section>
+
+      <section class="preview-panel">
+        <h2 class="preview-title">Rendered Markdown Target</h2>
+        <article class="rendered">
+          <h1>Project Notes</h1>
+          <p>Paragraph text should sit on GitHub-like rhythm while the source markers recede.</p>
+          <h2>Checklist</h2>
+          <ul>
+            <li>Write the first font build</li>
+            <li>Compare against github-markdown-css</li>
+            <li><input type="checkbox" checked disabled> Import Liberation Sans Regular</li>
+            <li><input type="checkbox" disabled> Decide the next Markdown token group</li>
+          </ul>
+          <blockquote>
+            <p>Blockquotes use a visible side marker in the font-only view.</p>
+          </blockquote>
+          <p><strong>Strong delimiters</strong> are hidden, but the text itself cannot become semibold from the font alone.</p>
+          <hr>
+          <pre><code>Code fences can become a marker, but real code-block padding is CSS.</code></pre>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

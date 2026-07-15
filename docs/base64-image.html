@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sojournal Base64 Halftone Font</title>
+  <style>
+    @font-face {
+      font-family: "Sojournal Grayscale";
+      src: url("../dist/SojournalGrayscale-Regular.ttf?v=pixel-3") format("truetype");
+    }
+    @font-face {
+      font-family: "Sojournal Color";
+      src: url("../dist/SojournalColor-Regular.ttf?v=pixel-3") format("truetype");
+    }
+    :root { color-scheme: dark; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #111; color: #eee; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 32px auto; }
+    h1 { margin-bottom: 8px; font: 700 28px/1.2 system-ui, sans-serif; }
+    p { color: #aaa; max-width: 72ch; }
+    textarea { width: 100%; min-height: 150px; resize: vertical; padding: 14px; border: 1px solid #444; border-radius: 8px; background: #191919; color: #eee; }
+    .controls { display: flex; gap: 12px; align-items: center; margin: 12px 0 24px; }
+    button { padding: 10px 16px; border: 0; border-radius: 7px; background: #f2f2f2; color: #111; font-weight: 700; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    label { color: #aaa; }
+    input[type="number"] { width: 72px; padding: 8px; background: #191919; color: #eee; border: 1px solid #444; border-radius: 6px; }
+    .stage { overflow: auto; padding: 24px; min-height: 260px; border: 1px solid #333; background: #fff; }
+    #font-image { margin: 0; width: max-content; color: #000; cursor: copy; font-family: "Sojournal Grayscale"; font-size: 16px; line-height: 1px; letter-spacing: 0; white-space: pre; font-variant-ligatures: none; }
+    #font-image:focus { outline: 2px solid #2684ff; outline-offset: 4px; }
+    .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .panel { min-width: 0; }
+    .panel h2 { margin: 0 0 8px; color: #aaa; font-size: 13px; font-weight: 500; }
+    .original { overflow: auto; min-height: 260px; padding: 24px; border: 1px solid #333; background: #fff; }
+    #original-image { display: block; max-width: none; image-rendering: auto; }
+    #status { min-height: 1.4em; color: #aaa; }
+    canvas, #decoder { display: none; }
+    @media (max-width: 760px) { .comparison { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Base64 → Sojournal dither glyphs</h1>
+    <p>Paste an image anywhere on this page, or paste a PNG, JPEG, GIF, or WebP data URL below. Clipboard images are converted to Base64 automatically. Focus or select the font rendering and copy it to put a reconstructed PNG on the clipboard.</p>
+    <textarea id="source" spellcheck="false" placeholder="data:image/png;base64,…"></textarea>
+    <div class="controls">
+      <button id="copy-render" type="button" disabled>Copy rendered image</button>
+      <label>Family <select id="family"><option value="grayscale">Grayscale</option><option value="color">Color</option></select></label>
+      <label>Font size <input id="font-size" type="number" min="8" max="64" value="16"> px <small>(16px = 1px per image pixel)</small></label>
+    </div>
+    <div id="status" role="status">Paste an image to begin.</div>
+    <div class="comparison">
+      <section class="panel"><h2>Original image</h2><div class="original"><img id="original-image" alt="Pasted original"></div></section>
+      <section class="panel"><h2>Font rendering</h2><div class="stage" id="stage"><pre id="font-image" tabindex="0" title="Focus or select, then copy to copy the rendered PNG" aria-label="Font-rendered image"></pre></div></section>
+    </div>
+    <canvas id="canvas"></canvas><canvas id="rendered-canvas"></canvas><img id="decoder" alt="">
+  </main>
+  <script>
+    const ditherBase = 0xE000;
+    const colorBase = 0xE100;
+    const source = document.querySelector('#source');
+    const output = document.querySelector('#font-image');
+    const status = document.querySelector('#status');
+    const canvas = document.querySelector('#canvas');
+    const renderedCanvas = document.querySelector('#rendered-canvas');
+    const copyRender = document.querySelector('#copy-render');
+    const decoder = document.querySelector('#decoder');
+    const original = document.querySelector('#original-image');
+    const colorValues = [0, 36, 73, 109, 146, 182, 219, 255];
+
+    function asDataUrl(value) {
+      const compact = value.trim().replace(/\s+/g, '');
+      return compact.startsWith('data:') ? compact : `data:image/png;base64,${compact}`;
+    }
+
+    function renderSource() {
+      if (!source.value.trim()) return;
+      status.textContent = 'Decoding image…';
+      copyRender.disabled = true;
+      decoder.onload = () => {
+        original.src = decoder.src;
+        const fontSize = Math.max(8, Math.min(64, Number(document.querySelector('#font-size').value) || 16));
+        const family = document.querySelector('#family').value;
+        output.style.fontFamily = family === 'color' ? '"Sojournal Color"' : '"Sojournal Grayscale"';
+        output.style.fontSize = `${fontSize}px`;
+        output.style.lineHeight = `${fontSize / 16}px`;
+        canvas.width = decoder.naturalWidth;
+        canvas.height = decoder.naturalHeight;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(decoder, 0, 0, canvas.width, canvas.height);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        renderedCanvas.width = canvas.width;
+        renderedCanvas.height = canvas.height;
+        const renderedPixels = new Uint8ClampedArray(pixels.length);
+        if (family === 'color') {
+          const rows = [];
+          for (let y = 0; y < canvas.height; y += 1) {
+            let row = '';
+            for (let x = 0; x < canvas.width; x += 1) {
+              const index = (y * canvas.width + x) * 4;
+              const alpha = pixels[index + 3] / 255;
+              const red = Math.round((pixels[index] * alpha + 255 * (1 - alpha)) / 255 * 7);
+              const green = Math.round((pixels[index + 1] * alpha + 255 * (1 - alpha)) / 255 * 7);
+              const blue = Math.round((pixels[index + 2] * alpha + 255 * (1 - alpha)) / 255 * 7);
+              row += String.fromCodePoint(colorBase + red * 64 + green * 8 + blue);
+              renderedPixels[index] = colorValues[red];
+              renderedPixels[index + 1] = colorValues[green];
+              renderedPixels[index + 2] = colorValues[blue];
+              renderedPixels[index + 3] = 255;
+            }
+            rows.push(row);
+          }
+          output.textContent = rows.join('\n');
+          renderedCanvas.getContext('2d').putImageData(new ImageData(renderedPixels, canvas.width, canvas.height), 0, 0);
+          copyRender.disabled = false;
+          status.textContent = `${canvas.width}×${canvas.height} source pixels → ${canvas.width * canvas.height} color glyphs · ${fontSize}px Markdown / ${fontSize / 16}px image pixels`;
+          return;
+        }
+
+        const luminance = new Float32Array(canvas.width * canvas.height);
+        for (let pixel = 0; pixel < luminance.length; pixel += 1) {
+          const index = pixel * 4;
+          const alpha = pixels[index + 3] / 255;
+          luminance[pixel] = alpha * (0.2126 * pixels[index] + 0.7152 * pixels[index + 1] + 0.0722 * pixels[index + 2]) + (1 - alpha) * 255;
+        }
+
+        // Ignore the extreme two percent at each end when stretching tones.
+        // This preserves useful contrast instead of letting one highlight or
+        // shadow consume most of the eight available glyph levels.
+        const sorted = Array.from(luminance).sort((a, b) => a - b);
+        const low = sorted[Math.floor((sorted.length - 1) * 0.02)];
+        const high = sorted[Math.ceil((sorted.length - 1) * 0.98)];
+        const stretchTones = high - low >= 24;
+        const toneLow = stretchTones ? low : 0;
+        const toneRange = stretchTones ? high - low : 255;
+        const errors = new Float32Array(luminance.length);
+        const rows = Array.from({ length: canvas.height }, () => Array(canvas.width));
+
+        // Serpentine Floyd–Steinberg diffusion prevents quantization bands
+        // while avoiding a directional bias across the image.
+        for (let y = 0; y < canvas.height; y += 1) {
+          const leftToRight = y % 2 === 0;
+          for (let step = 0; step < canvas.width; step += 1) {
+            const x = leftToRight ? step : canvas.width - 1 - step;
+            const pixel = y * canvas.width + x;
+            const normalized = Math.max(0, Math.min(1, (luminance[pixel] - toneLow) / toneRange));
+            const desired = Math.max(0, Math.min(7, (1 - normalized) * 7 + errors[pixel]));
+            const level = Math.round(desired);
+            const error = desired - level;
+            rows[y][x] = String.fromCodePoint(ditherBase + level);
+            const renderedIndex = pixel * 4;
+            const gray = 255 - colorValues[level];
+            renderedPixels[renderedIndex] = gray;
+            renderedPixels[renderedIndex + 1] = gray;
+            renderedPixels[renderedIndex + 2] = gray;
+            renderedPixels[renderedIndex + 3] = 255;
+
+            const direction = leftToRight ? 1 : -1;
+            if (x + direction >= 0 && x + direction < canvas.width) errors[pixel + direction] += error * 7 / 16;
+            if (y + 1 < canvas.height) {
+              const below = pixel + canvas.width;
+              if (x - direction >= 0 && x - direction < canvas.width) errors[below - direction] += error * 3 / 16;
+              errors[below] += error * 5 / 16;
+              if (x + direction >= 0 && x + direction < canvas.width) errors[below + direction] += error / 16;
+            }
+          }
+        }
+        output.textContent = rows.map(row => row.join('')).join('\n');
+        renderedCanvas.getContext('2d').putImageData(new ImageData(renderedPixels, canvas.width, canvas.height), 0, 0);
+        copyRender.disabled = false;
+        status.textContent = `${canvas.width}×${canvas.height} source pixels → ${canvas.width * canvas.height} grayscale glyphs · ${fontSize}px Markdown / ${fontSize / 16}px image pixels · auto contrast · error diffusion`;
+      };
+      decoder.onerror = () => { status.textContent = 'Could not decode that image. Include a complete data URL, or paste raw PNG Base64.'; };
+      decoder.src = asDataUrl(source.value);
+    }
+
+    let renderTimer;
+    function scheduleRender() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(renderSource, 200);
+    }
+
+    source.addEventListener('input', scheduleRender);
+    document.querySelector('#family').addEventListener('change', renderSource);
+    document.querySelector('#font-size').addEventListener('input', scheduleRender);
+
+    async function copyRenderedImage() {
+      try {
+        const blob = await new Promise((resolve, reject) => {
+          renderedCanvas.toBlob(result => result ? resolve(result) : reject(new Error('PNG encoding failed')), 'image/png');
+        });
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        status.textContent = `Copied ${renderedCanvas.width}×${renderedCanvas.height} rendered PNG to the clipboard.`;
+      } catch (error) {
+        status.textContent = `Could not copy the rendered PNG: ${error.message}`;
+      }
+    }
+
+    copyRender.addEventListener('click', copyRenderedImage);
+    output.addEventListener('copy', event => {
+      event.preventDefault();
+      copyRenderedImage();
+    });
+
+    document.addEventListener('paste', event => {
+      const imageItem = [...event.clipboardData.items].find(item => item.type.startsWith('image/'));
+      if (!imageItem) return;
+      event.preventDefault();
+      const file = imageItem.getAsFile();
+      const reader = new FileReader();
+      reader.onload = () => {
+        source.value = reader.result;
+        renderSource();
+      };
+      reader.onerror = () => { status.textContent = 'Could not read the pasted image.'; };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>

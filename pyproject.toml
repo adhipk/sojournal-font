@@ -1,0 +1,28 @@
+[project]
+name = "sojournal-font"
+version = "0.1.0"
+description = "Experimental markdown-aware font derived from Liberation Sans."
+readme = "readme.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fonttools>=4.59",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[project.scripts]
+sojournal-build = "sojournal_font.build:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
